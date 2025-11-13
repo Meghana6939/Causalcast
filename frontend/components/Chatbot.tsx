@@ -22,38 +22,42 @@ const Chatbot: React.FC = () => {
     }
   }, [messages, open]);
 
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/assistant/history`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) setMessages(data);
+      } catch {}
+    };
+    if (open) loadHistory();
+  }, [open]);
+
   const handleSend = async () => {
     if (!input.trim()) return;
 
-    setMessages((prev) => [...prev, { sender: "user", text: input }]);
+    const userText = input;
+    setMessages((prev) => [...prev, { sender: "user", text: userText }]);
     setLoading(true);
 
     try {
-      if (isStockQuery(input)) {
-        const symbol = extractSymbol(input) || "AAPL";
-
-        const res = await fetch(`/api/finnhub?symbol=${symbol}`);
-        const data = await res.json();
-
-        if (data.error) throw new Error(data.error);
-
-        const reply = `Latest price for ${symbol} is $${data.c}. Open: $${data.o}, High: $${data.h}, Low: $${data.l}, Prev Close: $${data.pc}.`;
-        setMessages((prev) => [...prev, { sender: "bot", text: reply }]);
-      } else {
-        const res = await fetch("/api/openai", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ prompt: input }),
-        });
-
-        const data = await res.json();
-
-        if (data.error) throw new Error(data.error);
-
-        setMessages((prev) => [...prev, { sender: "bot", text: data.response }]);
-      }
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/assistant/message`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ text: userText }),
+      });
+      const data = await res.json();
+      const reply = data?.reply || "Sorry, something went wrong.";
+      setMessages((prev) => [...prev, { sender: "bot", text: reply }]);
     } catch (error) {
       setMessages((prev) => [...prev, { sender: "bot", text: "Sorry, something went wrong." }]);
     }

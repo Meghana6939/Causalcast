@@ -26,6 +26,14 @@ export default function NewPrediction() {
     }
   }, [router])
 
+  // Auto-refresh when market index (ticker) changes
+  useEffect(() => {
+    if (!ticker) return
+    // Clear previous prediction result to avoid showing stale values for a different index
+    setResult(null)
+    fetchTickerData()
+  }, [ticker])
+
   async function fetchVolatilityData() {
     if (!ticker) return
     setFetchingVolatility(true)

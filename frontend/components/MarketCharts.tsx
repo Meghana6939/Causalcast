@@ -225,15 +225,7 @@ export default function MarketCharts({ volatilityData, predictionResult, ticker 
           />
         )}
 
-        {/* Sentiment Analysis Chart */}
-        {sentimentDataForChart && (
-          <SimpleBarChart
-            data={sentimentDataForChart.data}
-            labels={sentimentDataForChart.labels}
-            title="💭 Market Sentiment"
-            colors={sentimentDataForChart.colors}
-          />
-        )}
+        
 
         {/* Prediction Results */}
         {predictionResult && (

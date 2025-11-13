@@ -66,7 +66,8 @@ router.get('/volatility/:ticker', auth, async (req, res) => {
     // Call the FastAPI service to get volatility data
     const fastapiUrl = process.env.MODELS_URL || 'http://localhost:8002/v1/predict'
     const baseUrl = fastapiUrl.replace('/v1/predict', '') // Remove the /v1/predict part
-    const { data } = await axios.get(`${baseUrl}/v1/volatility/${ticker}`, {
+    const encodedTicker = encodeURIComponent(ticker)
+    const { data } = await axios.get(`${baseUrl}/v1/volatility/${encodedTicker}`, {
       params: { period, window }
     })
     

@@ -7,6 +7,7 @@ import mongoose from 'mongoose'
 import authRoutes from './routes/auth.js'
 import predictionRoutes from './routes/prediction.js'
 import userRoutes from './routes/user.js'
+import assistantRoutes from './routes/assistant.js'
 
 
 
@@ -43,6 +44,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/prediction', predictionRoutes)
 app.use('/api/user', userRoutes)
+app.use('/api/assistant', assistantRoutes)
 
 
 
