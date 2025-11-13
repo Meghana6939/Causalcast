@@ -19,7 +19,7 @@ An AI-powered financial forecasting MVP combining volatility prediction (LSTM), 
 cd models/fastapi_app
 python -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 8002
 ```
 
 2) Start Express backend
